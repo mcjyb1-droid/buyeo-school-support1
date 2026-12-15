@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>충청남도부여교육지원청 학교지원센터 | 수업·강사·차량 통합 매칭 도우미</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR 폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Font Awesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            gov: {
+              900: '#0f2544',
+              800: '#163560',
+              700: '#1e467d',
+              600: '#25589e',
+              50: '#f0f5fc',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background-color: #f4f7fb;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 알림 토스트 메시지 컨테이너 -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 상단 기관 헤더 -->
+  <header class="bg-gov-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 text-lg">
+          <i class="fa-solid fa-school-flag"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-600 text-blue-50 tracking-wide">충청남도부여교육지원청 행정지원시스템</span>
+            <span class="text-xs text-slate-300 hidden sm:inline" id="headerDateDisplay"></span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">부여 학교지원센터 수업·강사·차량 AI 매칭 도우미</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="resetDemoData()" class="text-xs sm:text-sm px-3 py-2 rounded-lg bg-gov-800 hover:bg-gov-700 text-slate-200 border border-slate-600/50 transition flex items-center gap-1.5" title="부여군 초기 샘플 데이터로 복원">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">초기 데이터 복원</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 상단 대시보드 요약 카드 4종 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboardSummary">
+      <!-- JS로 동적 렌더링 -->
+    </section>
+
+    <!-- 메인 네비게이션 탭 -->
+    <nav class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 flex flex-wrap sm:flex-nowrap gap-1">
+      <button onclick="switchTab('matching')" id="tabBtn-matching" class="tab-btn flex-1 py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition bg-gov-800 text-white shadow-sm">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>AI 스마트 매칭 & 추천 도우미</span>
+      </button>
+      <button onclick="switchTab('schedule')" id="tabBtn-schedule" class="tab-btn flex-1 py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>배정 현황표 & 일정 관리</span>
+        <span id="badgePendingCount" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+      </button>
+      <button onclick="switchTab('resources')" id="tabBtn-resources" class="tab-btn flex-1 py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>인력풀 및 차량 자원 관리</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- 탭 1: AI 스마트 매칭 & 추천 도우미                         -->
+    <!-- ========================================================= -->
+    <div id="tabContent-matching" class="space-y-6 fade-in">
+      
+      <!-- 빠른 시연용 샘플 요청 프리셋 바 -->
+      <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-slate-50 border border-blue-200/80 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i class="fa-solid fa-bolt"></i>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-slate-800">원클릭 현장 요청 샘플 불러오기</p>
+            <p class="text-xs text-slate-500">버튼을 클릭하면 학교 접수 조건이 자동 입력되고 AI 추천 매칭이 즉시 실행됩니다.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+          <button onclick="applyPreset(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-chalkboard-user"></i> 샘플1: 부여초 단기 수업지원
+          </button>
+          <button onclick="applyPreset(2)" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 border border-indigo-200 text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-robot"></i> 샘플2: 규암초 방과후 코딩강사
+          </button>
+          <button onclick="applyPreset(3)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-bus"></i> 샘플3: 홍산초 마을체험 버스 2대
+          </button>
+        </div>
+      </div>
+
+      <!-- 2단 그리드: 좌측 입력 폼 / 우측 AI 추천 및 문서 생성 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- 좌측: 학교 요청 조건 입력 폼 (5컬럼) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-5 bg-gov-700 rounded-full"></span>
+              학교 지원 요청 조건 입력
+            </h2>
+            <button type="button" onclick="clearRequestForm()" class="text-xs text-slate-400 hover:text-slate-600 underline">초기화</button>
+          </div>
+
+          <form id="requestForm" onsubmit="handleRunMatching(event)" class="space-y-4">
+            <!-- 지원 유형 선택 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">1. 지원 업무 유형 <span class="text-rose-500">*</span></label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="supportType" value="short_term" class="peer sr-only" checked onchange="toggleFormFields()">
+                  <div class="p-2.5 text-center rounded-xl border border-slate-200 peer-checked:border-gov-700 peer-checked:bg-gov-50 peer-checked:text-gov-900 transition">
+                    <i class="fa-solid fa-person-chalkboard block text-base mb-1"></i>
+                    <span class="text-xs font-bold block">단기 수업지원</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="supportType" value="after_school" class="peer sr-only" onchange="toggleFormFields()">
+                  <div class="p-2.5 text-center rounded-xl border border-slate-200 peer-checked:border-gov-700 peer-checked:bg-gov-50 peer-checked:text-gov-900 transition">
+                    <i class="fa-solid fa-shapes block text-base mb-1"></i>
+                    <span class="text-xs font-bold block">방과후 순회강사</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="supportType" value="field_trip_bus" class="peer sr-only" onchange="toggleFormFields()">
+                  <div class="p-2.5 text-center rounded-xl border border-slate-200 peer-checked:border-gov-700 peer-checked:bg-gov-50 peer-checked:text-gov-900 transition">
+                    <i class="fa-solid fa-bus-simple block text-base mb-1"></i>
+                    <span class="text-xs font-bold block">체험학습 차량</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 학교명 & 권역 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">2. 요청 학교명 (부여군 관내) <span class="text-rose-500">*</span></label>
+                <input type="text" id="reqSchool" list="buyeoSchoolList" required placeholder="예: 부여초등학교, 규암초등학교" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-600 focus:border-transparent" />
+                <datalist id="buyeoSchoolList">
+                  <option value="부여초등학교">
+                  <option value="백제초등학교">
+                  <option value="규암초등학교">
+                  <option value="은산초등학교">
+                  <option value="외산초등학교">
+                  <option value="내산초등학교">
+                  <option value="홍산초등학교">
+                  <option value="옥산초등학교">
+                  <option value="남면초등학교">
+                  <option value="충화초등학교">
+                  <option value="임천초등학교">
+                  <option value="세도초등학교">
+                  <option value="장암초등학교">
+                  <option value="양화초등학교">
+                  <option value="석성초등학교">
+                  <option value="초촌초등학교">
+                </datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">소재 권역 (부여군 읍·면) <span class="text-rose-500">*</span></label>
+                <select id="reqDistrict" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gov-600">
+                  <option value="부여읍 권역">부여읍 권역 (부여·백제초)</option>
+                  <option value="규암·은산·외산·내산 권역">규암·은산·외산·내산 권역</option>
+                  <option value="홍산·옥산·남면·충화 권역">홍산·옥산·남면·충화 권역</option>
+                  <option value="임천·세도·장암·양화 권역">임천·세도·장암·양화 권역</option>
+                  <option value="석성·초촌 권역">석성·초촌 권역</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 희망 날짜 & 시간대 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">3. 지원 희망 일자 <span class="text-rose-500">*</span></label>
+                <input type="date" id="reqDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">교시 / 운행 시간대 <span class="text-rose-500">*</span></label>
+                <select id="reqTimeSlot" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gov-600">
+                  <option value="오전 (1~4교시 / 09:00~12:30)">오전 (1~4교시 / 09:00~12:30)</option>
+                  <option value="전일 (1~6교시 / 09:00~15:00)">전일 (1~6교시 / 09:00~15:00)</option>
+                  <option value="오후 (방과후 / 13:30~16:30)">오후 (방과후 / 13:30~16:30)</option>
+                  <option value="체험전일 (08:50~15:30)">체험전일 (08:50~15:30)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 세부 과목/분야 및 필요 인원/차량 대수 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label id="lblSubject" class="block text-xs font-bold text-slate-700 mb-1">4. 희망 과목 / 프로그램 분야 <span class="text-rose-500">*</span></label>
+                <input type="text" id="reqSubject" required placeholder="예: 초등 전과목(담임대체), AI코딩, 체육 등" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-600" />
+              </div>
+              <div>
+                <label id="lblQuantity" class="block text-xs font-bold text-slate-700 mb-1">필요 인원/대수</label>
+                <input type="number" id="reqQuantity" min="1" max="5" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-600" />
+              </div>
+            </div>
+
+            <!-- 특이사항 / 세부 요청 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">5. 특이사항 및 세부 요청 (학년/사유/체험지 등)</label>
+              <textarea id="reqNotes" rows="2" placeholder="예: 3학년 2반 담임교사 병가 대체, 45인승 대형버스 2대(학생 68명, 인솔 4명), 백제역사문화관·부소산성 왕복" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-600"></textarea>
+            </div>
+
+            <!-- 담당자 연락처 (선택) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">학교 담당자 성명 / 연락처</label>
+              <input type="text" id="reqContact" placeholder="예: 김민수 교무부장 (010-2345-6789)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gov-600" />
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-gov-800 to-blue-600 hover:from-gov-900 hover:to-blue-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+              <span>AI 최적 인력·차량 매칭 분석 실행</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 우측: AI 매칭 결과 Top 3 & 자동 문서 생성기 (7컬럼) -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- 추천 결과 카드 영역 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-ranking-star text-blue-600"></i>
+                  AI 조건 분석 기반 최적 매칭 추천 (Top 3)
+                </h2>
+                <p id="matchingSummarySub" class="text-xs text-slate-500 mt-0.5">좌측 요청 조건을 입력하고 분석 버튼을 누르면 적합도 순으로 추천됩니다.</p>
+              </div>
+              <span id="matchingStatusBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                분석 완료
+              </span>
+            </div>
+
+            <!-- 추천 카드 리스트 컨테이너 -->
+            <div id="recommendationList" class="space-y-3">
+              <!-- 초기 안내 플레이스홀더 -->
+              <div class="py-12 px-4 text-center bg-slate-50/70 rounded-xl border border-dashed border-slate-300">
+                <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                  <i class="fa-solid fa-robot"></i>
+                </div>
+                <p class="text-sm font-bold text-slate-700">아직 실행된 매칭 분석이 없습니다</p>
+                <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">상단의 <strong>[원클릭 현장 요청 샘플]</strong> 버튼을 누르거나 좌측 폼에 학교 요청사항을 입력해 보세요.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 자동 안내 문구 & 공문 요약 생성기 -->
+          <div id="docGeneratorSection" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 hidden fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-file-signature text-emerald-600"></i>
+                  스마트 안내 문자 · 공문 초안 자동 생성기
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">선택된 추천 대상 기준으로 발송용 문구가 자동 완성되었습니다. 수정 후 바로 복사하세요.</p>
+              </div>
+              <span id="selectedTargetLabel" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold"></span>
+            </div>
+
+            <!-- 문서 유형 서브 탭 -->
+            <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl mb-3">
+              <button type="button" onclick="switchDocTab('school')" id="docTab-school" class="doc-tab flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                1) 학교 담당자 발송용 문자
+              </button>
+              <button type="button" onclick="switchDocTab('worker')" id="docTab-worker" class="doc-tab flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                2) 강사·운전원 출강/운행 안내
+              </button>
+              <button type="button" onclick="switchDocTab('official')" id="docTab-official" class="doc-tab flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                3) 내부 보고 · 공문 요약
+              </button>
+            </div>
+
+            <!-- 텍스트 영역 & 복사 버튼 -->
+            <div class="relative">
+              <textarea id="generatedDocTextarea" rows="8" class="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm leading-relaxed text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              <div class="mt-3 flex items-center justify-between">
+                <span class="text-xs text-slate-400"><i class="fa-regular fa-circle-check mr-1"></i>내용을 직접 편집한 뒤 복사할 수 있습니다.</span>
+                <button type="button" onclick="copyGeneratedDoc()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                  <i class="fa-regular fa-copy"></i>
+                  <span>문구 전체 복사하기</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 탭 2: 배정 현황표 & 일정 관리                             -->
+    <!-- ========================================================= -->
+    <div id="tabContent-schedule" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+        
+        <!-- 상단 필터 & 액션 바 -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">부여교육지원청 학교지원센터 통합 배정 현황표</h2>
+            <p class="text-xs text-slate-500 mt-0.5">부여군 관내 초등학교 단기 수업지원, 방과후 순회강사, 마을교육 체험학습 차량 지원 내역을 일괄 관리합니다.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openManualScheduleModal()" class="px-3.5 py-2 rounded-xl bg-gov-800 hover:bg-gov-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> 신규 배정 수동 등록
+            </button>
+            <button onclick="exportScheduleCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> 엑셀(CSV) 다운로드
+            </button>
+          </div>
+        </div>
+
+        <!-- 다중 필터 바 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 my-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">지원 유형 필터</label>
+            <select id="filterType" onchange="renderScheduleTable()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+              <option value="all">전체 유형 보기</option>
+              <option value="short_term">초등 단기 수업지원</option>
+              <option value="after_school">방과후 순회강사</option>
+              <option value="field_trip_bus">마을교육 체험차량</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">부여군 권역 필터</label>
+            <select id="filterDistrict" onchange="renderScheduleTable()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+              <option value="all">전체 읍·면 권역</option>
+              <option value="부여읍 권역">부여읍 권역</option>
+              <option value="규암·은산·외산·내산 권역">규암·은산·외산·내산</option>
+              <option value="홍산·옥산·남면·충화 권역">홍산·옥산·남면·충화</option>
+              <option value="임천·세도·장암·양화 권역">임천·세도·장암·양화</option>
+              <option value="석성·초촌 권역">석성·초촌 권역</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">진행 상태 필터</label>
+            <select id="filterStatus" onchange="renderScheduleTable()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+              <option value="all">전체 상태</option>
+              <option value="접수대기">접수대기</option>
+              <option value="매칭중">매칭중</option>
+              <option value="배정완료">배정완료</option>
+              <option value="취소">취소</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">지원 일자 필터</label>
+            <input type="date" id="filterDate" onchange="renderScheduleTable()" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">학교명 / 지원자 검색</label>
+            <div class="flex gap-1">
+              <input type="text" id="filterKeyword" oninput="renderScheduleTable()" placeholder="부여초, 강사명, 차량..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              <button onclick="resetScheduleFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold shrink-0">초기화</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 배정 현황 테이블 -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/90 text-slate-600 text-xs font-bold border-b border-slate-200">
+                <th class="py-3 px-3.5 whitespace-nowrap">지원일자 / 시간</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">지원 유형</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">요청 학교 (권역)</th>
+                <th class="py-3 px-3.5">세부 내용 / 과목·체험지</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">배정 인력 / 차량</th>
+                <th class="py-3 px-3.5 whitespace-nowrap">진행 상태</th>
+                <th class="py-3 px-3.5 text-center whitespace-nowrap">관리</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- JS 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 탭 3: 인력풀 및 차량 자원 관리                            -->
+    <!-- ========================================================= -->
+    <div id="tabContent-resources" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">부여교육지원청 인력풀 및 전세버스 자원 현황</h2>
+            <p class="text-xs text-slate-500 mt-0.5">부여읍·면 거점 및 인접 출퇴근 가능 인력/차량의 가용 상태를 클릭하면 즉시 전환되어 AI 추천에 반영됩니다.</p>
+          </div>
+          <button onclick="openAddResourceModal()" class="px-4 py-2.5 rounded-xl bg-gov-800 hover:bg-gov-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto">
+            <i class="fa-solid fa-user-plus"></i> 신규 인력 / 차량 등록
+          </button>
+        </div>
+
+        <!-- 자원 카테고리 및 권역 필터 바 -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 my-4">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterResourceCategory('all')" id="resCat-all" class="res-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gov-800 text-white">전체 자원</button>
+            <button onclick="filterResourceCategory('short_term')" id="resCat-short_term" class="res-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">초등 단기수업·기간제 풀</button>
+            <button onclick="filterResourceCategory('after_school')" id="resCat-after_school" class="res-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">방과후 순회강사</button>
+            <button onclick="filterResourceCategory('field_trip_bus')" id="resCat-field_trip_bus" class="res-cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">체험학습 지원차량</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 whitespace-nowrap">거주/차고지 필터:</span>
+            <select id="resDistrictFilter" onchange="renderResourceGrid()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="all">전체 권역 보기</option>
+              <option value="부여읍 권역">부여읍 권역</option>
+              <option value="규암·은산·외산·내산 권역">규암·은산·외산·내산 권역</option>
+              <option value="홍산·옥산·남면·충화 권역">홍산·옥산·남면·충화 권역</option>
+              <option value="임천·세도·장암·양화 권역">임천·세도·장암·양화 권역</option>
+              <option value="석성·초촌 권역">석성·초촌 권역</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 자원 카드 그리드 -->
+        <div id="resourceGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- JS 동적 렌더링 -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+      <p>© 2026 충청남도부여교육지원청 학교지원센터 스마트 행정지원 도우미 | 부여군 관내 학교 맞춤형 수업·강사·차량 연계 시스템</p>
+      <p>데이터는 브라우저(LocalStorage)에 안전하게 자동 저장됩니다.</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- 모달 1: 신규 인력/차량 등록 모달                          -->
+  <!-- ========================================================= -->
+  <div id="addResourceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">부여교육지원청 신규 지원 인력 / 차량 등록</h3>
+        <button onclick="closeModal('addResourceModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleAddResource(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">자원 분류</label>
+          <select id="newResType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="short_term">초등 단기 수업지원·기간제교원</option>
+            <option value="after_school">방과후 순회강사</option>
+            <option value="field_trip_bus">체험학습 지원차량 (버스)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">성명 / 차량명(호차)</label>
+            <input type="text" id="newResName" required placeholder="예: 백제관광 1호(45인승)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">거주/차고지 권역</label>
+            <select id="newResDistrict" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="부여읍 권역">부여읍 권역</option>
+              <option value="규암·은산·외산·내산 권역">규암·은산·외산·내산 권역</option>
+              <option value="홍산·옥산·남면·충화 권역">홍산·옥산·남면·충화 권역</option>
+              <option value="임천·세도·장암·양화 권역">임천·세도·장암·양화 권역</option>
+              <option value="석성·초촌 권역">석성·초촌 권역</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">전문 과목 / 차량 제원 (쉼표로 구분)</label>
+          <input type="text" id="newResSpecialty" required placeholder="예: 초등전과목, 저학년, 체육 또는 45인승 대형, 기사포함" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">자격/면허 및 경력</label>
+            <input type="text" id="newResCert" required placeholder="예: 초등정교사1급(7년)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">연락처</label>
+            <input type="text" id="newResPhone" required placeholder="010-0000-0000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('addResourceModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gov-800 text-white text-xs font-bold">자원 등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 2: 신규 배정 내역 수동 등록 모달                     -->
+  <!-- ========================================================= -->
+  <div id="manualScheduleModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">배정 현황 수동 등록</h3>
+        <button onclick="closeModal('manualScheduleModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleAddManualSchedule(event)" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">지원 유형</label>
+            <select id="manType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="short_term">초등 단기 수업지원</option>
+              <option value="after_school">방과후 순회강사</option>
+              <option value="field_trip_bus">마을교육 체험차량</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">진행 상태</label>
+            <select id="manStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="접수대기">접수대기</option>
+              <option value="매칭중">매칭중</option>
+              <option value="배정완료" selected>배정완료</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">학교명</label>
+            <input type="text" id="manSchool" list="buyeoSchoolList" required placeholder="예: 백제초등학교" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">부여군 권역</label>
+            <select id="manDistrict" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="부여읍 권역">부여읍 권역</option>
+              <option value="규암·은산·외산·내산 권역">규암·은산·외산·내산 권역</option>
+              <option value="홍산·옥산·남면·충화 권역">홍산·옥산·남면·충화 권역</option>
+              <option value="임천·세도·장암·양화 권역">임천·세도·장암·양화 권역</option>
+              <option value="석성·초촌 권역">석성·초촌 권역</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">지원 일자</label>
+            <input type="date" id="manDate" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">시간대</label>
+            <input type="text" id="manTime" required value="오전 (1~4교시)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">과목 / 체험지 및 특이사항</label>
+          <input type="text" id="manSubject" required placeholder="예: 4학년 담임대체 / 과학관 체험" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">배정된 강사 또는 차량명</label>
+          <input type="text" id="manAssignedName" required placeholder="예: 윤서연 교사 / 사비고속 1호" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('manualScheduleModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gov-800 text-white text-xs font-bold">등록 완료</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JavaScript 로직                                           -->
+  <!-- ========================================================= -->
+  <script>
+    // -----------------------------------------------------------
+    // 1. 초기 상수 및 부여교육지원청 관내 샘플 데이터 정의
+    // -----------------------------------------------------------
+    const STORAGE_KEY_RESOURCES = 'buyeo_ssc_resources_v1';
+    const STORAGE_KEY_SCHEDULES = 'buyeo_ssc_schedules_v1';
+
+    // 부여군 5대 읍·면 권역 간 지리적 근접도 매트릭스 (농어촌 소규모 학교 순회·이동 거리 반영)
+    const DISTRICT_PROXIMITY = {
+      '부여읍 권역': {
+        '부여읍 권역': 100,
+        '규암·은산·외산·내산 권역': 90,
+        '석성·초촌 권역': 82,
+        '임천·세도·장암·양화 권역': 72,
+        '홍산·옥산·남면·충화 권역': 68
+      },
+      '규암·은산·외산·내산 권역': {
+        '규암·은산·외산·내산 권역': 100,
+        '부여읍 권역': 90,
+        '홍산·옥산·남면·충화 권역': 78,
+        '석성·초촌 권역': 72,
+        '임천·세도·장암·양화 권역': 65
+      },
+      '홍산·옥산·남면·충화 권역': {
+        '홍산·옥산·남면·충화 권역': 100,
+        '규암·은산·외산·내산 권역': 78,
+        '임천·세도·장암·양화 권역': 76,
+        '부여읍 권역': 68,
+        '석성·초촌 권역': 58
+      },
+      '임천·세도·장암·양화 권역': {
+        '임천·세도·장암·양화 권역': 100,
+        '홍산·옥산·남면·충화 권역': 76,
+        '부여읍 권역': 72,
+        '석성·초촌 권역': 70,
+        '규암·은산·외산·내산 권역': 65
+      },
+      '석성·초촌 권역': {
+        '석성·초촌 권역': 100,
+        '부여읍 권역': 82,
+        '규암·은산·외산·내산 권역': 72,
+        '임천·세도·장암·양화 권역': 70,
+        '홍산·옥산·남면·충화 권역': 58
+      }
+    };
+
+    const TYPE_LABELS = {
+      'short_term': { name: '단기 수업지원', badge: 'bg-blue-100 text-blue-800 border-blue-200', icon: 'fa-person-chalkboard' },
+      'after_school': { name: '방과후 순회강사', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200', icon: 'fa-shapes' },
+      'field_trip_bus': { name: '마을교육 차량', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: 'fa-bus' }
+    };
+
+    // 기준 날짜 계산 헬퍼 (오늘 기준 +N일)
+    function getRelativeDateStr(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    // 부여교육지원청 인력풀 및 전세버스 자원 풀 (17건)
+    const DEFAULT_RESOURCES = [
+      // 초등 단기 수업지원·기간제교원 인력풀 (7명)
+      { id: 'R01', type: 'short_term', name: '김지현 교사', district: '부여읍 권역', specialties: ['초등전과목', '담임대체', '국어', '수학', '저학년'], cert: '초등정교사 1급 (경력 10년)', phone: '010-3412-8351', status: 'available', note: '부여읍 거주, 부여초·백제초·규암초 10분 내 즉시 출강 가능' },
+      { id: 'R02', type: 'short_term', name: '박성훈 교사', district: '규암·은산·외산·내산 권역', specialties: ['초등전과목', '담임대체', '과학', '체육', '실과'], cert: '초등정교사 1급 (경력 8년)', phone: '010-5190-2743', status: 'available', note: '규암면 거주, 규암·은산·외산·내산면 소규모 학교 순회 지원 베테랑' },
+      { id: 'R03', type: 'short_term', name: '이은주 교사', district: '부여읍 권역', specialties: ['초등전과목', '영어', '음악', '저학년', '담임대체'], cert: '초등정교사 2급 (경력 5년)', phone: '010-8204-6192', status: 'available', note: '부여읍 관북리 거주, 1~3학년 담임 및 영어 전담 수업 연계 우수' },
+      { id: 'R04', type: 'short_term', name: '최영수 교사', district: '홍산·옥산·남면·충화 권역', specialties: ['초등전과목', '담임대체', '사회', '체육', '고학년'], cert: '초등정교사 1급 (퇴직교원·경력 32년)', phone: '010-2911-7048', status: 'available', note: '홍산면 거주, 남부권(홍산·옥산·남면·충화초) 전담 지원 가능' },
+      { id: 'R05', type: 'short_term', name: '정다혜 교사', district: '임천·세도·장암·양화 권역', specialties: ['초등전과목', '국어', '미술', '독서논술', '담임대체'], cert: '초등정교사 2급 (경력 4년)', phone: '010-6732-1904', status: 'available', note: '임천면 거주(논산 인접), 임천·세도·장암·양화초 자차 즉시 이동' },
+      { id: 'R06', type: 'short_term', name: '강민호 교사', district: '석성·초촌 권역', specialties: ['초등전과목', '체육', '수학', '고학년', '담임대체'], cert: '초등정교사 1급 (경력 7년)', phone: '010-4481-9320', status: 'available', note: '석성면 거주(공주 인접), 석성초·초촌초·부여읍권 출강 최적화' },
+      { id: 'R07', type: 'short_term', name: '오세진 교사', district: '규암·은산·외산·내산 권역', specialties: ['초등전과목', '담임대체', '국어', '도덕'], cert: '초등정교사 2급 (경력 3년)', phone: '010-9015-3827', status: 'off', note: '개인 일정으로 금주 수요일까지 휴무' },
+
+      // 방과후학교 맞춤형 순회강사 (5명)
+      { id: 'R08', type: 'after_school', name: '한승우 강사', district: '규암·은산·외산·내산 권역', specialties: ['AI코딩', 'SW교육', '엔트리', '로봇과학', '드론'], cert: 'SW교육지도사 1급 / 정보처리기사', phone: '010-7321-5409', status: 'available', note: '규암면 거주, 코딩 교구·노트북 차량 적재 후 면단위 학교 순회 전문' },
+      { id: 'R09', type: 'after_school', name: '윤서연 강사', district: '부여읍 권역', specialties: ['AI코딩', '3D펜', '창의과학', 'SW교육'], cert: '창의융합코딩지도사 (경력 6년)', phone: '010-3892-1140', status: 'available', note: '부여읍 거주, 초등 저·고학년 눈높이 맞춤형 디지털·코딩 프로그램 운영' },
+      { id: 'R10', type: 'after_school', name: '송재현 강사', district: '임천·세도·장암·양화 권역', specialties: ['뉴스포츠', '줄넘기', '배드민턴', '체육', '방송댄스'], cert: '생활스포츠지도사 2급 (경력 7년)', phone: '010-5504-8821', status: 'available', note: '세도·임천·장암·양화 소규모 학교 통합 체육·뉴스포츠 순회 강사' },
+      { id: 'R11', type: 'after_school', name: '임수빈 강사', district: '홍산·옥산·남면·충화 권역', specialties: ['토탈공예', '백제역사공예', '캘리그라피', '웹툰드로잉'], cert: '문화예술교육사 2급 (경력 8년)', phone: '010-6198-4023', status: 'available', note: '홍산·남면·충화·옥산초 오후 순회 출강 가능' },
+      { id: 'R12', type: 'after_school', name: '장현석 강사', district: '석성·초촌 권역', specialties: ['주산암산', '창의수학', '보드게임'], cert: '방과후지도사 1급 (경력 5년)', phone: '010-8420-7715', status: 'off', note: '타 시군 교육청 교원 연수 출강 중' },
+
+      // 부여군 마을교육 체험학습 지원차량 (5대)
+      { id: 'R13', type: 'field_trip_bus', name: '사비고속관광 1호 (45인승 대형)', district: '부여읍 권역', specialties: ['45인승', '대형버스', '체험학습', '2대편성가능', '어린이보호표지'], cert: '김태영 기사 (무사고 15년/적격성통과)', phone: '010-4102-8351', status: 'available', note: '부여읍 쌍북리 차고지, 관내 전 지역 체험학습 2대 동시 배차 최적화' },
+      { id: 'R14', type: 'field_trip_bus', name: '사비고속관광 2호 (45인승 대형)', district: '부여읍 권역', specialties: ['45인승', '대형버스', '체험학습', '2대편성가능', '안전벨트경보'], cert: '박종수 기사 (무사고 12년/적격성통과)', phone: '010-4102-8352', status: 'available', note: '사비고속 1호차와 2대 동시 편성(학년 단체 현장체험) 전담 차량' },
+      { id: 'R15', type: 'field_trip_bus', name: '백제투어 3호 (45인승 대형)', district: '홍산·옥산·남면·충화 권역', specialties: ['45인승', '대형버스', '체험학습', '현장체험'], cert: '이만수 기사 (무사고 11년/적격성통과)', phone: '010-6391-5503', status: 'available', note: '홍산면 차고지 대기, 홍산·옥산·남면·충화·임천권 공차 이동 최소화' },
+      { id: 'R16', type: 'field_trip_bus', name: '금강고속 5호 (25인승 중형)', district: '규암·은산·외산·내산 권역', specialties: ['25인승', '중형버스', '소규모학급', '마을탐방'], cert: '정기철 기사 (무사고 14년/적격성통과)', phone: '010-3920-7705', status: 'available', note: '규암면 차고지, 면단위 소규모 학교(20명 이하) 마을 연계 체험에 적합' },
+      { id: 'R17', type: 'field_trip_bus', name: '계백관광 7호 (25인승 중형)', district: '임천·세도·장암·양화 권역', specialties: ['25인승', '중형버스', '소규모학급', '마을탐방'], cert: '조성훈 기사 (무사고 9년/적격성통과)', phone: '010-7185-9907', status: 'available', note: '임천·세도·석성·초촌권 소규모 학교 생태·역사 마을탐방 전담' }
+    ];
+
+    // 부여교육지원청 관내 배정 현황 샘플 데이터 (8건)
+    const DEFAULT_SCHEDULES = [
+      {
+        id: 'S101',
+        type: 'short_term',
+        school: '백제초등학교',
+        district: '부여읍 권역',
+        date: getRelativeDateStr(0),
+        timeSlot: '전일 (1~6교시 / 09:00~15:00)',
+        subject: '4학년 1반 담임교사 병가 대체 (전과목)',
+        quantity: 1,
+        assignedId: 'R03',
+        assignedName: '이은주 교사',
+        contact: '김현수 교무부장 (010-2311-8351)',
+        status: '배정완료',
+        notes: '오전 8시 40분까지 교무실 도착 안내 완료'
+      },
+      {
+        id: 'S102',
+        type: 'field_trip_bus',
+        school: '은산초등학교',
+        district: '규암·은산·외산·내산 권역',
+        date: getRelativeDateStr(1),
+        timeSlot: '체험전일 (08:50~15:30)',
+        subject: '전교생 마을교육 체험학습 (궁남지·국립부여박물관)',
+        quantity: 1,
+        assignedId: 'R16',
+        assignedName: '금강고속 5호 (25인승 중형)',
+        contact: '박미영 연구부장 (010-8812-3411)',
+        status: '배정완료',
+        notes: '학생 19명, 인솔교사 3명 탑승 / 차량 안전점검표 확인 완료'
+      },
+      {
+        id: 'S103',
+        type: 'after_school',
+        school: '세도초등학교',
+        district: '임천·세도·장암·양화 권역',
+        date: getRelativeDateStr(1),
+        timeSlot: '오후 (방과후 / 13:30~16:30)',
+        subject: '방과후 맞춤형 순회강사 (뉴스포츠·줄넘기)',
+        quantity: 1,
+        assignedId: 'R10',
+        assignedName: '송재현 강사',
+        contact: '최진호 방과후담당 (010-5519-0023)',
+        status: '배정완료',
+        notes: '다목적강당 사용, 뉴스포츠 교구 강사 지참'
+      },
+      {
+        id: 'S104',
+        type: 'short_term',
+        school: '석성초등학교',
+        district: '석성·초촌 권역',
+        date: getRelativeDateStr(2),
+        timeSlot: '오전 (1~4교시 / 09:00~12:30)',
+        subject: '5·6학년 체육·수학 전담교사 직무연수 대체',
+        quantity: 1,
+        assignedId: 'R06',
+        assignedName: '강민호 교사',
+        contact: '이정훈 교감 (010-3321-7812)',
+        status: '배정완료',
+        notes: '운동장 수업 우천 시 강당 활용'
+      },
+      {
+        id: 'S105',
+        type: 'field_trip_bus',
+        school: '임천초등학교',
+        district: '임천·세도·장암·양화 권역',
+        date: getRelativeDateStr(2),
+        timeSlot: '체험전일 (08:50~15:30)',
+        subject: '성흥산성(사랑나무)·임천향교 마을역사탐방 (25인승)',
+        quantity: 1,
+        assignedId: 'R17',
+        assignedName: '계백관광 7호 (25인승 중형)',
+        contact: '오지훈 교사 (010-9012-4451)',
+        status: '배정완료',
+        notes: '학생 17명, 교사 2명 / 성흥산성 진입로 여건으로 25인승 중형 배차'
+      },
+      {
+        id: 'S106',
+        type: 'short_term',
+        school: '부여초등학교',
+        district: '부여읍 권역',
+        date: getRelativeDateStr(3),
+        timeSlot: '전일 (1~6교시 / 09:00~15:00)',
+        subject: '3학년 2반 담임교사 병가 대체 (국어·수학 등 기본교과)',
+        quantity: 1,
+        assignedId: '',
+        assignedName: '미배정 (AI 매칭 대기)',
+        contact: '서정민 교무부장 (010-2345-8359)',
+        status: '접수대기',
+        notes: '부여읍권 거주 초등 단기수업지원교사 우선 배정 요청'
+      },
+      {
+        id: 'S107',
+        type: 'after_school',
+        school: '규암초등학교',
+        district: '규암·은산·외산·내산 권역',
+        date: getRelativeDateStr(3),
+        timeSlot: '오후 (방과후 / 13:30~16:30)',
+        subject: '방과후학교 맞춤형 순회강사 (AI·SW 코딩)',
+        quantity: 1,
+        assignedId: '',
+        assignedName: '미배정 (AI 매칭 대기)',
+        contact: '정수빈 방과후부장 (010-4910-8273)',
+        status: '매칭중',
+        notes: '컴퓨터실 18명 대상, 엔트리·로봇 교구 활용 코딩 수업'
+      },
+      {
+        id: 'S108',
+        type: 'field_trip_bus',
+        school: '홍산초등학교',
+        district: '홍산·옥산·남면·충화 권역',
+        date: getRelativeDateStr(4),
+        timeSlot: '체험전일 (08:50~15:30)',
+        subject: '백제역사문화관·부소산성 마을교육 체험학습 (45인승 2대)',
+        quantity: 2,
+        assignedId: '',
+        assignedName: '미배정 (45인승 2대 요청)',
+        contact: '한승우 체험학습담당 (010-7712-9034)',
+        status: '접수대기',
+        notes: '학생 64명, 인솔교사 4명 -> 45인승 대형버스 2대 동시 편성 필요'
+      }
+    ];
+
+    // -----------------------------------------------------------
+    // 2. 애플리케이션 상태 관리
+    // -----------------------------------------------------------
+    let resources = [];
+    let schedules = [];
+    let currentRecommendations = [];
+    let currentRequestContext = null;
+    let selectedCandidate = null;
+    let currentDocTab = 'school';
+    let currentResourceFilter = 'all';
+
+    // 초기화 함수
+    function initApp() {
+      // 날짜 표시
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      document.getElementById('headerDateDisplay').textContent =
+        `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+      // 기본 요청 폼 날짜를 +3일로 세팅
+      document.getElementById('reqDate').value = getRelativeDateStr(3);
+      document.getElementById('manDate').value = getRelativeDateStr(2);
+
+      // LocalStorage 로드
+      const savedRes = localStorage.getItem(STORAGE_KEY_RESOURCES);
+      const savedSch = localStorage.getItem(STORAGE_KEY_SCHEDULES);
+
+      if (savedRes && savedSch) {
+        resources = JSON.parse(savedRes);
+        schedules = JSON.parse(savedSch);
+      } else {
+        resources = JSON.parse(JSON.stringify(DEFAULT_RESOURCES));
+        schedules = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+        saveData();
+      }
+
+      refreshAllUI();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_RESOURCES, JSON.stringify(resources));
+      localStorage.setItem(STORAGE_KEY_SCHEDULES, JSON.stringify(schedules));
+    }
+
+    function resetDemoData() {
+      resources = JSON.parse(JSON.stringify(DEFAULT_RESOURCES));
+      schedules = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+      saveData();
+      refreshAllUI();
+      showToast('초기 교육지원청 샘플 데이터로 복원되었습니다.', 'info');
+    }
+
+    function refreshAllUI() {
+      renderDashboard();
+      renderScheduleTable();
+      renderResourceGrid();
+    }
+
+    // -----------------------------------------------------------
+    // 3. 상단 대시보드 렌더링
+    // -----------------------------------------------------------
+    function renderDashboard() {
+      const totalCount = schedules.length;
+      const completedCount = schedules.filter(s => s.status === '배정완료').length;
+      const pendingCount = schedules.filter(s => s.status === '접수대기' || s.status === '매칭중').length;
+      const matchRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+      const availTeachers = resources.filter(r => r.type === 'short_term' && r.status === 'available').length;
+      const totalTeachers = resources.filter(r => r.type === 'short_term').length;
+
+      const availInstructors = resources.filter(r => r.type === 'after_school' && r.status === 'available').length;
+      const totalInstructors = resources.filter(r => r.type === 'after_school').length;
+
+      const availBuses45 = resources.filter(r => r.type === 'field_trip_bus' && r.status === 'available' && r.specialties.includes('45인승')).length;
+      const availBuses25 = resources.filter(r => r.type === 'field_trip_bus' && r.status === 'available' && r.specialties.includes('25인승')).length;
+
+      document.getElementById('badgePendingCount').textContent = pendingCount;
+
+      const cards = [
+        {
+          title: '금주 학교지원 접수 현황',
+          value: `${totalCount}건`,
+          sub: `배정완료 ${completedCount}건 · 대기/매칭중 ${pendingCount}건`,
+          icon: 'fa-folder-open',
+          color: 'text-blue-600 bg-blue-50 border-blue-100'
+        },
+        {
+          title: '센터 지원 매칭 완료율',
+          value: `${matchRate}%`,
+          sub: pendingCount > 0 ? `미배정 ${pendingCount}건 빠른 매칭 필요` : '모든 요청 배정 완료됨',
+          icon: 'fa-chart-pie',
+          color: 'text-indigo-600 bg-indigo-50 border-indigo-100'
+        },
+        {
+          title: '가용 수업지원·순회 인력',
+          value: `${availTeachers + availInstructors}명`,
+          sub: `단기교사 ${availTeachers}/${totalTeachers}명 · 순회강사 ${availInstructors}/${totalInstructors}명`,
+          icon: 'fa-user-check',
+          color: 'text-sky-600 bg-sky-50 border-sky-100'
+        },
+        {
+          title: '가용 체험학습 지원차량',
+          value: `${availBuses45 + availBuses25}대`,
+          sub: `45인승 대형 ${availBuses45}대 · 25인승 중형 ${availBuses25}대`,
+          icon: 'fa-bus',
+          color: 'text-emerald-600 bg-emerald-50 border-emerald-100'
+        }
+      ];
+
+      document.getElementById('dashboardSummary').innerHTML = cards.map(c => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/90 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">${c.title}</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">${c.value}</p>
+            <p class="text-xs text-slate-500 mt-1">${c.sub}</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl border ${c.color} flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid ${c.icon}"></i>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 4. 탭 전환 및 폼 동적 제어
+    // -----------------------------------------------------------
+    function switchTab(tabName) {
+      ['matching', 'schedule', 'resources'].forEach(t => {
+        const content = document.getElementById(`tabContent-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tabName) {
+          content.classList.remove('hidden');
+          btn.classList.add('bg-gov-800', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          content.classList.add('hidden');
+          btn.classList.remove('bg-gov-800', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+    }
+
+    function toggleFormFields() {
+      const type = document.querySelector('input[name="supportType"]:checked').value;
+      const lblSubject = document.getElementById('lblSubject');
+      const reqSubject = document.getElementById('reqSubject');
+      const lblQuantity = document.getElementById('lblQuantity');
+
+      if (type === 'short_term') {
+        lblSubject.innerHTML = '4. 희망 과목 / 학년군 <span class="text-rose-500">*</span>';
+        reqSubject.placeholder = '예: 초등전과목, 저학년 담임대체, 체육·과학 전담';
+        lblQuantity.textContent = '필요 교원 수';
+      } else if (type === 'after_school') {
+        lblSubject.innerHTML = '4. 방과후 프로그램 분야 <span class="text-rose-500">*</span>';
+        reqSubject.placeholder = '예: AI코딩, 뉴스포츠, 토탈공예, 주산암산';
+        lblQuantity.textContent = '필요 강사 수';
+      } else {
+        lblSubject.innerHTML = '4. 체험학습 장소 / 차량 규격 <span class="text-rose-500">*</span>';
+        reqSubject.placeholder = '예: 국립중앙과학관 (45인승 대형버스)';
+        lblQuantity.textContent = '필요 차량(대)';
+      }
+    }
+
+    function clearRequestForm() {
+      document.getElementById('requestForm').reset();
+      document.getElementById('reqDate').value = getRelativeDateStr(3);
+      toggleFormFields();
+      document.getElementById('docGeneratorSection').classList.add('hidden');
+      document.getElementById('matchingStatusBadge').classList.add('hidden');
+      document.getElementById('recommendationList').innerHTML = `
+        <div class="py-12 px-4 text-center bg-slate-50/70 rounded-xl border border-dashed border-slate-300">
+          <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-700">요청 조건이 초기화되었습니다</p>
+          <p class="text-xs text-slate-500 mt-1">조건을 입력하거나 샘플 프리셋 버튼을 눌러 추천을 실행하세요.</p>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------
+    // 5. 원클릭 샘플 요청 프리셋
+    // -----------------------------------------------------------
+    function applyPreset(num) {
+      if (num === 1) {
+        document.querySelector('input[name="supportType"][value="short_term"]').checked = true;
+        toggleFormFields();
+        document.getElementById('reqSchool').value = '부여초등학교';
+        document.getElementById('reqDistrict').value = '부여읍 권역';
+        document.getElementById('reqDate').value = getRelativeDateStr(3);
+        document.getElementById('reqTimeSlot').value = '전일 (1~6교시 / 09:00~15:00)';
+        document.getElementById('reqSubject').value = '초등전과목, 국어·수학 기본교과 담임대체';
+        document.getElementById('reqQuantity').value = 1;
+        document.getElementById('reqNotes').value = '3학년 2반 담임교사 병가 대체 (국어·수학·사회 등 기본교과 및 학급 생활지도)';
+        document.getElementById('reqContact').value = '서정민 교무부장 (010-2345-8359)';
+      } else if (num === 2) {
+        document.querySelector('input[name="supportType"][value="after_school"]').checked = true;
+        toggleFormFields();
+        document.getElementById('reqSchool').value = '규암초등학교';
+        document.getElementById('reqDistrict').value = '규암·은산·외산·내산 권역';
+        document.getElementById('reqDate').value = getRelativeDateStr(3);
+        document.getElementById('reqTimeSlot').value = '오후 (방과후 / 13:30~16:30)';
+        document.getElementById('reqSubject').value = 'AI코딩, SW교육, 로봇과학';
+        document.getElementById('reqQuantity').value = 1;
+        document.getElementById('reqNotes').value = '규암·은산 권역 방과후학교 맞춤형 순회강사 지원 (컴퓨터실 18명, 엔트리·로봇 코딩)';
+        document.getElementById('reqContact').value = '정수빈 방과후부장 (010-4910-8273)';
+      } else if (num === 3) {
+        document.querySelector('input[name="supportType"][value="field_trip_bus"]').checked = true;
+        toggleFormFields();
+        document.getElementById('reqSchool').value = '홍산초등학교';
+        document.getElementById('reqDistrict').value = '홍산·옥산·남면·충화 권역';
+        document.getElementById('reqDate').value = getRelativeDateStr(4);
+        document.getElementById('reqTimeSlot').value = '체험전일 (08:50~15:30)';
+        document.getElementById('reqSubject').value = '백제역사문화관·부소산성 마을교육 체험학습 (45인승 대형버스)';
+        document.getElementById('reqQuantity').value = 2;
+        document.getElementById('reqNotes').value = '전교생·중고학년 마을교육 현장체험 (학생 64명, 인솔 4명 -> 45인승 대형버스 2대 동시 편성 필요)';
+        document.getElementById('reqContact').value = '한승우 체험학습담당 (010-7712-9034)';
+      }
+
+      // 폼 제출 트리거하여 즉시 매칭 실행
+      handleRunMatching(new Event('submit'));
+      showToast(`샘플 ${num} 요청 조건이 입력되어 AI 분석을 완료했습니다.`, 'success');
+    }
+
+    // -----------------------------------------------------------
+    // 6. AI 추천 매칭 엔진 (점수화 알고리즘)
+    // -----------------------------------------------------------
+    function handleRunMatching(e) {
+      if (e) e.preventDefault();
+
+      const type = document.querySelector('input[name="supportType"]:checked').value;
+      const school = document.getElementById('reqSchool').value.trim();
+      const district = document.getElementById('reqDistrict').value;
+      const date = document.getElementById('reqDate').value;
+      const timeSlot = document.getElementById('reqTimeSlot').value;
+      const subject = document.getElementById('reqSubject').value.trim();
+      const quantity = parseInt(document.getElementById('reqQuantity').value, 10) || 1;
+      const notes = document.getElementById('reqNotes').value.trim();
+      const contact = document.getElementById('reqContact').value.trim() || '학교 업무담당자';
+
+      currentRequestContext = { type, school, district, date, timeSlot, subject, quantity, notes, contact };
+
+      // 1) 해당 유형의 자원 필터링
+      const candidates = resources.filter(r => r.type === type);
+
+      // 2) 각 후보군에 대해 다차원 적합도 점수 산출 (100점 만점)
+      const scored = candidates.map(res => {
+        let score = 0;
+        const reasons = [];
+
+        // [요소 A] 기본 가용 상태 및 해당 날짜 기존 스케줄 중복 여부 (40점)
+        const isBusyOnDate = schedules.some(s =>
+          s.date === date &&
+          s.status === '배정완료' &&
+          (s.assignedId === res.id || s.assignedName.includes(res.name))
+        );
+
+        if (res.status !== 'available') {
+          score -= 40;
+          reasons.push({ text: '현재 휴무/점검 상태', positive: false });
+        } else if (isBusyOnDate) {
+          score -= 35;
+          reasons.push({ text: `${date} 타 학교 기배정`, positive: false });
+        } else {
+          score += 40;
+          reasons.push({ text: '희망 일시 스케줄 공강(즉시 가능)', positive: true });
+        }
+
+        // [요소 B] 권역 거리 근접성 (30점)
+        const proxScore = (DISTRICT_PROXIMITY[district] && DISTRICT_PROXIMITY[district][res.district]) || 60;
+        const distPoints = Math.round((proxScore / 100) * 30);
+        score += distPoints;
+
+        if (district === res.district) {
+          reasons.push({ text: `동일 권역(${res.district}) 15분 내 거리`, positive: true });
+        } else if (proxScore >= 80) {
+          reasons.push({ text: `인접 권역(${res.district}) 25분 내 이동`, positive: true });
+        } else {
+          reasons.push({ text: `타 권역(${res.district}) 이동거리 고려`, positive: false });
+        }
+
+        // [요소 C] 과목·분야·차량 규격 키워드 매칭 (30점)
+        const queryTokens = (subject + ' ' + notes).toLowerCase().split(/[\s,()·/]+/).filter(Boolean);
+        let matchCount = 0;
+        const matchedKeywords = [];
+
+        res.specialties.forEach(spec => {
+          const specLow = spec.toLowerCase();
+          if (queryTokens.some(tok => specLow.includes(tok) || tok.includes(specLow))) {
+            matchCount++;
+            matchedKeywords.push(spec);
+          }
+        });
+
+        // 차량 2대 이상 요청 시 2대 편성 가능 차량 가산점
+        if (type === 'field_trip_bus' && quantity >= 2 && res.specialties.includes('45인승')) {
+          matchCount += 1;
+          matchedKeywords.push('45인승 대형편성');
+        }
+
+        const specPoints = Math.min(30, 12 + matchCount * 8);
+        score += specPoints;
+
+        if (matchedKeywords.length > 0) {
+          reasons.push({ text: `조건 일치: ${[...new Set(matchedKeywords)].slice(0, 2).join('·')}`, positive: true });
+        } else {
+          reasons.push({ text: `${res.cert.split('(')[0].trim()} 보유`, positive: true });
+        }
+
+        // 최종 점수 보정 (0~99%)
+        const finalScore = Math.max(15, Math.min(99, score));
+
+        return {
+          resource: res,
+          score: finalScore,
+          reasons,
+          isAvailable: res.status === 'available' && !isBusyOnDate
+        };
+      });
+
+      // 점수 내림차순 정렬 후 Top 3 추출
+      scored.sort((a, b) => b.score - a.score);
+      currentRecommendations = scored.slice(0, 3);
+
+      renderRecommendations();
+
+      // 가장 높은 점수의 후보를 자동 선택하여 문서 생성기 표시
+      if (currentRecommendations.length > 0) {
+        selectRecommendationForDoc(0);
+      }
+    }
+
+    function renderRecommendations() {
+      const container = document.getElementById('recommendationList');
+      const badge = document.getElementById('matchingStatusBadge');
+      const subText = document.getElementById('matchingSummarySub');
+
+      badge.classList.remove('hidden');
+      subText.innerHTML = `<strong class="text-slate-800">${currentRequestContext.school}</strong> (${currentRequestContext.date}) 요청 조건 분석 결과입니다.`;
+
+      if (currentRecommendations.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">조건에 일치하는 등록 자원이 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = currentRecommendations.map((item, idx) => {
+        const res = item.resource;
+        const rankBadge = idx === 0
+          ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-extrabold text-[11px] border border-amber-300"><i class="fa-solid fa-crown mr-1"></i>1순위 최적 추천</span>`
+          : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[11px]">${idx + 1}순위 추천</span>`;
+
+        const scoreColor = item.score >= 85 ? 'text-blue-600' : (item.score >= 65 ? 'text-indigo-600' : 'text-slate-500');
+
+        // 2대 이상 차량 요청 시 복수 배차 안내 표시
+        const multiNote = (currentRequestContext.type === 'field_trip_bus' && currentRequestContext.quantity >= 2 && idx === 0)
+          ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 ml-1">+ 동일 차고지 2대 동시 배차 연계 가능</span>`
+          : '';
+
+        return `
+          <div id="recCard-${idx}" onclick="selectRecommendationForDoc(${idx})" class="rec-card cursor-pointer rounded-2xl border-2 ${idx === 0 ? 'border-blue-500 bg-blue-50/20' : 'border-slate-200 bg-white'} hover:border-blue-400 p-4 transition relative">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${rankBadge}
+                  <span class="text-base font-extrabold text-slate-900">${res.name}</span>
+                  <span class="text-xs font-semibold text-slate-500">· ${res.district} 거주/차고</span>
+                  ${multiNote}
+                </div>
+                <p class="text-xs text-slate-600 font-medium">${res.cert} | 연락처: ${res.phone}</p>
+                <p class="text-xs text-slate-500">${res.note}</p>
+
+                <!-- 추천 사유 태그 -->
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${item.reasons.map(r => `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.positive ? 'bg-blue-50 text-blue-700 border border-blue-200/80' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+                      <i class="fa-solid ${r.positive ? 'fa-check' : 'fa-triangle-exclamation'} text-[10px]"></i>
+                      ${r.text}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 우측 적합도 점수 & 원클릭 배정 확정 버튼 -->
+              <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 shrink-0 gap-2">
+                <div class="text-left sm:text-right">
+                  <span class="text-[11px] font-bold text-slate-400 block">AI 조건 적합도</span>
+                  <span class="text-2xl font-black ${scoreColor}">${item.score}<span class="text-sm font-bold">%</span></span>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); confirmAssignment(${idx})" class="px-4 py-2 rounded-xl ${item.isAvailable ? 'bg-gov-800 hover:bg-gov-900 text-white' : 'bg-slate-400 hover:bg-slate-500 text-white'} text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span>배정 확정</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 7. 자동 문서 / 안내 문자 생성기
+    // -----------------------------------------------------------
+    function selectRecommendationForDoc(idx) {
+      selectedCandidate = currentRecommendations[idx];
+      if (!selectedCandidate || !currentRequestContext) return;
+
+      // 카드 하이라이트 갱신
+      document.querySelectorAll('.rec-card').forEach((el, i) => {
+        if (i === idx) {
+          el.classList.add('border-blue-500', 'bg-blue-50/20');
+          el.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          el.classList.remove('border-blue-500', 'bg-blue-50/20');
+          el.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+
+      const docSec = document.getElementById('docGeneratorSection');
+      docSec.classList.remove('hidden');
+      document.getElementById('selectedTargetLabel').textContent = `선택 대상: ${selectedCandidate.resource.name}`;
+
+      updateGeneratedDocText();
+    }
+
+    function switchDocTab(tab) {
+      currentDocTab = tab;
+      ['school', 'worker', 'official'].forEach(t => {
+        const btn = document.getElementById(`docTab-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      updateGeneratedDocText();
+    }
+
+    function updateGeneratedDocText() {
+      if (!selectedCandidate || !currentRequestContext) return;
+      const req = currentRequestContext;
+      const res = selectedCandidate.resource;
+      const typeName = TYPE_LABELS[req.type].name;
+
+      // 2대 이상 차량인 경우 보조 차량 이름 조합
+      let assignedDisplay = res.name;
+      if (req.type === 'field_trip_bus' && req.quantity >= 2) {
+        const secondBus = currentRecommendations.find(c => c.resource.id !== res.id && c.resource.specialties.includes('45인승'));
+        if (secondBus) {
+          assignedDisplay = `${res.name} 외 1대(${secondBus.resource.name}) 총 ${req.quantity}대`;
+        } else {
+          assignedDisplay = `${res.name} 등 총 ${req.quantity}대`;
+        }
+      }
+
+      let text = '';
+
+      if (currentDocTab === 'school') {
+        text = `[충청남도부여교육지원청 학교지원센터 배정 안내]\n\n` +
+          `안녕하세요, ${req.school} ${req.contact} 선생님.\n` +
+          `요청하신 '${typeName}' 지원 건에 대하여 아래와 같이 배정이 확정되어 안내드립니다.\n\n` +
+          `■ 지원 일시: ${req.date} / ${req.timeSlot}\n` +
+          `■ 지원 내용: ${req.subject} (${req.quantity}${req.type === 'field_trip_bus' ? '대' : '명'})\n` +
+          `■ 배정 대상: ${assignedDisplay}\n` +
+          `■ 담당 연락처: ${res.phone} (${res.cert})\n` +
+          `■ 안내 사항: 시작 20분 전까지 학교(집결지) 도착 예정입니다. 세부 수업/운행 일정은 배정된 담당자와 사전 통화해 주시기 바랍니다.\n\n` +
+          `감사합니다. (충청남도부여교육지원청 학교지원센터 ☎ 041-830-8200)`;
+      } else if (currentDocTab === 'worker') {
+        const roleAction = req.type === 'field_trip_bus' ? '차량 운행' : '출강 및 수업지원';
+        text = `[충청남도부여교육지원청 학교지원센터 ${roleAction} 배정 알림]\n\n` +
+          `${res.name}님, 안녕하십니까. 부여교육지원청 학교지원센터입니다.\n` +
+          `아래와 같이 부여군 관내 학교 현장 ${roleAction} 일정이 매칭되어 안내드립니다.\n\n` +
+          `■ 방문 학교: ${req.school} (${req.district})\n` +
+          `■ 지원 일자: ${req.date}\n` +
+          `■ 활동 시간: ${req.timeSlot}\n` +
+          `■ 세부 요청: ${req.subject}\n` +
+          `■ 특이 사항: ${req.notes || '특이사항 없음'}\n` +
+          `■ 학교 담당자: ${req.contact}\n\n` +
+          `※ 시작 시간 20분 전까지 교무실(또는 지정 집결지)에 도착하여 학교 담당자와 인사 후 진행해 주시기 바랍니다. 확인 후 회신 부탁드립니다.`;
+      } else {
+        text = `[충청남도부여교육지원청 내부 보고 및 나이스(NEIS) 업무연락 요약]\n\n` +
+          `1. 건명: ${req.school} ${typeName} 지원 배정 결과 알림\n` +
+          `2. 지원 일시: ${req.date} (${req.timeSlot})\n` +
+          `3. 지원 내역: ${req.subject} / ${req.quantity}${req.type === 'field_trip_bus' ? '대' : '명'}\n` +
+          `4. 배정 자원: ${assignedDisplay} [${res.district} / AI 적합도 ${selectedCandidate.score}%]\n` +
+          `5. 세부 비고: ${req.notes || '-'}\n` +
+          `6. 행정 조치: 학교 담당자 및 지원 인력(운전원) 유선·문자 안내 완료, 부여 학교지원센터 지원 실적 대장 등재 완료. 끝.`;
+      }
+
+      document.getElementById('generatedDocTextarea').value = text;
+    }
+
+    function copyGeneratedDoc() {
+      const textarea = document.getElementById('generatedDocTextarea');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('안내 문구가 클립보드에 복사되었습니다. 메신저나 문자창에 붙여넣기 하세요.', 'success');
+      } catch (err) {
+        showToast('복사 중 오류가 발생했습니다. 텍스트를 직접 선택해 복사해 주세요.', 'error');
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 8. 원클릭 배정 확정 처리 -> 배정 현황표 자동 등록
+    // -----------------------------------------------------------
+    function confirmAssignment(idx) {
+      const candidate = currentRecommendations[idx];
+      if (!candidate || !currentRequestContext) return;
+
+      const req = currentRequestContext;
+      const res = candidate.resource;
+
+      let assignedName = res.name;
+      if (req.type === 'field_trip_bus' && req.quantity >= 2) {
+        const secondBus = currentRecommendations.find(c => c.resource.id !== res.id && c.resource.specialties.includes('45인승'));
+        if (secondBus) {
+          assignedName = `${res.name}, ${secondBus.resource.name} (총 2대)`;
+        }
+      }
+
+      // 기존 '접수대기' 또는 '매칭중'인 동일 학교/날짜 건이 있으면 업데이트, 없으면 신규 추가
+      const existingIndex = schedules.findIndex(s =>
+        s.school === req.school &&
+        s.date === req.date &&
+        s.type === req.type &&
+        s.status !== '배정완료'
+      );
+
+      const newEntry = {
+        id: existingIndex >= 0 ? schedules[existingIndex].id : 'S' + Date.now().toString().slice(-4),
+        type: req.type,
+        school: req.school,
+        district: req.district,
+        date: req.date,
+        timeSlot: req.timeSlot,
+        subject: req.subject,
+        quantity: req.quantity,
+        assignedId: res.id,
+        assignedName: assignedName,
+        contact: req.contact,
+        status: '배정완료',
+        notes: req.notes || 'AI 스마트 매칭을 통해 배정 확정됨'
+      };
+
+      if (existingIndex >= 0) {
+        schedules[existingIndex] = newEntry;
+      } else {
+        schedules.unshift(newEntry);
+      }
+
+      saveData();
+      refreshAllUI();
+      selectRecommendationForDoc(idx);
+
+      showToast(`[${req.school}] 건이 '${assignedName}'(으)로 배정 확정되어 현황표에 등록되었습니다!`, 'success');
+    }
+
+    // -----------------------------------------------------------
+    // 9. 탭 2: 배정 현황표 렌더링, 필터링, 상태 변경, CSV 다운로드
+    // -----------------------------------------------------------
+    function renderScheduleTable() {
+      const fType = document.getElementById('filterType').value;
+      const fDistrict = document.getElementById('filterDistrict').value;
+      const fStatus = document.getElementById('filterStatus').value;
+      const fDate = document.getElementById('filterDate').value;
+      const fKeyword = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+      const filtered = schedules.filter(item => {
+        if (fType !== 'all' && item.type !== fType) return false;
+        if (fDistrict !== 'all' && item.district !== fDistrict) return false;
+        if (fStatus !== 'all' && item.status !== fStatus) return false;
+        if (fDate && item.date !== fDate) return false;
+        if (fKeyword) {
+          const targetStr = `${item.school} ${item.district} ${item.subject} ${item.assignedName}`.toLowerCase();
+          if (!targetStr.includes(fKeyword)) return false;
+        }
+        return true;
+      });
+
+      // 날짜 오름차순 정렬
+      filtered.sort((a, b) => a.date.localeCompare(b.date));
+
+      const tbody = document.getElementById('scheduleTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-400 text-sm">
+              조회 조건에 해당하는 배정 내역이 없습니다.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const tInfo = TYPE_LABELS[item.type] || TYPE_LABELS['short_term'];
+        const statusStyles = {
+          '접수대기': 'bg-amber-50 text-amber-700 border-amber-200',
+          '매칭중': 'bg-blue-50 text-blue-700 border-blue-200',
+          '배정완료': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          '취소': 'bg-slate-100 text-slate-500 border-slate-200'
+        };
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <div class="font-bold text-slate-800">${item.date}</div>
+              <div class="text-[11px] text-slate-500">${item.timeSlot.split('(')[0]}</div>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${tInfo.badge}">
+                <i class="fa-solid ${tInfo.icon}"></i> ${tInfo.name}
+              </span>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <div class="font-bold text-slate-900">${item.school}</div>
+              <div class="text-[11px] text-slate-500">${item.district} · ${item.contact.split('(')[0]}</div>
+            </td>
+            <td class="py-3 px-3.5">
+              <div class="font-semibold text-slate-800">${item.subject}</div>
+              <div class="text-[11px] text-slate-500 line-clamp-1">${item.notes || '-'}</div>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="font-bold ${item.status === '배정완료' ? 'text-gov-800' : 'text-amber-600'}">
+                ${item.assignedName}
+              </span>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <select onchange="changeScheduleStatus('${item.id}', this.value)" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer focus:outline-none ${statusStyles[item.status]}">
+                <option value="접수대기" ${item.status === '접수대기' ? 'selected' : ''}>접수대기</option>
+                <option value="매칭중" ${item.status === '매칭중' ? 'selected' : ''}>매칭중</option>
+                <option value="배정완료" ${item.status === '배정완료' ? 'selected' : ''}>배정완료</option>
+                <option value="취소" ${item.status === '취소' ? 'selected' : ''}>취소</option>
+              </select>
+            </td>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              <div class="flex items-center justify-center gap-1">
+                ${item.status !== '배정완료' ? `
+                  <button onclick="loadScheduleToMatcher('${item.id}')" class="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold" title="AI 매칭기로 보내기">
+                    AI매칭
+                  </button>
+                ` : ''}
+                <button onclick="deleteSchedule('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="삭제">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetScheduleFilters() {
+      document.getElementById('filterType').value = 'all';
+      document.getElementById('filterDistrict').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      document.getElementById('filterDate').value = '';
+      document.getElementById('filterKeyword').value = '';
+      renderScheduleTable();
+    }
+
+    function changeScheduleStatus(id, newStatus) {
+      const target = schedules.find(s => s.id === id);
+      if (target) {
+        target.status = newStatus;
+        saveData();
+        refreshAllUI();
+        showToast(`[${target.school}] 상태가 '${newStatus}'(으)로 변경되었습니다.`, 'info');
+      }
+    }
+
+    function deleteSchedule(id) {
+      schedules = schedules.filter(s => s.id !== id);
+      saveData();
+      refreshAllUI();
+      showToast('해당 배정 내역이 삭제되었습니다.', 'info');
+    }
+
+    // 대기 중인 일정 행에서 바로 AI 매칭기로 불러오기
+    function loadScheduleToMatcher(id) {
+      const item = schedules.find(s => s.id === id);
+      if (!item) return;
+
+      switchTab('matching');
+      document.querySelector(`input[name="supportType"][value="${item.type}"]`).checked = true;
+      toggleFormFields();
+      document.getElementById('reqSchool').value = item.school;
+      document.getElementById('reqDistrict').value = item.district;
+      document.getElementById('reqDate').value = item.date;
+      document.getElementById('reqTimeSlot').value = item.timeSlot;
+      document.getElementById('reqSubject').value = item.subject;
+      document.getElementById('reqQuantity').value = item.quantity || 1;
+      document.getElementById('reqNotes').value = item.notes || '';
+      document.getElementById('reqContact').value = item.contact || '';
+
+      handleRunMatching(new Event('submit'));
+      showToast(`[${item.school}] 요청 건을 AI 매칭기로 불러왔습니다.`, 'success');
+    }
+
+    // 엑셀(CSV) 내보내기
+    function exportScheduleCSV() {
+      const headers = ['지원일자', '시간대', '지원유형', '요청학교', '권역', '세부내용', '필요수량', '배정대상', '진행상태', '담당자연락처', '비고'];
+      const rows = schedules.map(s => [
+        s.date,
+        s.timeSlot,
+        TYPE_LABELS[s.type]?.name || s.type,
+        s.school,
+        s.district,
+        `"${(s.subject || '').replace(/"/g, '""')}"`,
+        s.quantity,
+        `"${(s.assignedName || '').replace(/"/g, '""')}"`,
+        s.status,
+        `"${(s.contact || '').replace(/"/g, '""')}"`,
+        `"${(s.notes || '').replace(/"/g, '""')}"`
+      ]);
+
+      // 한글 깨짐 방지 BOM(\uFEFF) 추가
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `부여교육지원청_학교지원센터_배정현황표_${getRelativeDateStr(0)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('부여교육지원청 배정현황표 CSV 파일이 다운로드되었습니다.', 'success');
+    }
+
+    // -----------------------------------------------------------
+    // 10. 탭 3: 인력풀 및 차량 자원 관리
+    // -----------------------------------------------------------
+    function filterResourceCategory(cat) {
+      currentResourceFilter = cat;
+      document.querySelectorAll('.res-cat-btn').forEach(btn => {
+        if (btn.id === `resCat-${cat}`) {
+          btn.classList.add('bg-gov-800', 'text-white');
+          btn.classList.remove('bg-slate-100', 'text-slate-600');
+        } else {
+          btn.classList.remove('bg-gov-800', 'text-white');
+          btn.classList.add('bg-slate-100', 'text-slate-600');
+        }
+      });
+      renderResourceGrid();
+    }
+
+    function renderResourceGrid() {
+      const districtFilter = document.getElementById('resDistrictFilter').value;
+      const list = resources.filter(r => {
+        if (currentResourceFilter !== 'all' && r.type !== currentResourceFilter) return false;
+        if (districtFilter !== 'all' && r.district !== districtFilter) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('resourceGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-slate-400">선택한 분류 및 부여군 권역에 해당하는 등록 자원이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(res => {
+        const tInfo = TYPE_LABELS[res.type];
+        const isAvail = res.status === 'available';
+
+        return `
+          <div class="rounded-2xl border ${isAvail ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50 opacity-80'} p-4 flex flex-col justify-between shadow-xs hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${tInfo.badge}">
+                  <i class="fa-solid ${tInfo.icon}"></i> ${tInfo.name}
+                </span>
+                <button onclick="toggleResourceStatus('${res.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 ${isAvail ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'}" title="클릭하여 상태 변경">
+                  <span class="w-1.5 h-1.5 rounded-full ${isAvail ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                  ${isAvail ? '가용 가능' : '휴무/점검중'}
+                </button>
+              </div>
+
+              <div class="flex items-baseline justify-between">
+                <h4 class="text-base font-extrabold text-slate-900">${res.name}</h4>
+                <span class="text-xs font-bold text-slate-500"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${res.district}</span>
+              </div>
+
+              <p class="text-xs font-semibold text-slate-600 mt-1">${res.cert}</p>
+              <p class="text-xs text-slate-500 mt-1">${res.note}</p>
+
+              <div class="flex flex-wrap gap-1 mt-3">
+                ${res.specialties.map(sp => `
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">#${sp}</span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span><i class="fa-solid fa-phone mr-1 text-slate-400"></i>${res.phone}</span>
+              <button onclick="deleteResource('${res.id}')" class="text-slate-400 hover:text-rose-600 transition" title="자원 삭제">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleResourceStatus(id) {
+      const target = resources.find(r => r.id === id);
+      if (target) {
+        target.status = target.status === 'available' ? 'off' : 'available';
+        saveData();
+        refreshAllUI();
+        showToast(`[${target.name}] 상태가 '${target.status === 'available' ? '가용 가능' : '휴무/점검중'}'(으)로 변경되었습니다.`, 'info');
+      }
+    }
+
+    function deleteResource(id) {
+      resources = resources.filter(r => r.id !== id);
+      saveData();
+      refreshAllUI();
+      showToast('해당 자원이 인력/차량 풀에서 삭제되었습니다.', 'info');
+    }
+
+    // -----------------------------------------------------------
+    // 11. 모달 제어 및 신규 등록 핸들러
+    // -----------------------------------------------------------
+    function openAddResourceModal() {
+      const modal = document.getElementById('addResourceModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openManualScheduleModal() {
+      const modal = document.getElementById('manualScheduleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAddResource(e) {
+      e.preventDefault();
+      const type = document.getElementById('newResType').value;
+      const name = document.getElementById('newResName').value.trim();
+      const district = document.getElementById('newResDistrict').value;
+      const specialties = document.getElementById('newResSpecialty').value.split(',').map(s => s.trim()).filter(Boolean);
+      const cert = document.getElementById('newResCert').value.trim();
+      const phone = document.getElementById('newResPhone').value.trim();
+
+      resources.unshift({
+        id: 'R' + Date.now().toString().slice(-4),
+        type,
+        name,
+        district,
+        specialties: specialties.length ? specialties : ['일반지원'],
+        cert,
+        phone,
+        status: 'available',
+        note: '신규 등록 자원 (즉시 배정 가능)'
+      });
+
+      saveData();
+      refreshAllUI();
+      closeModal('addResourceModal');
+      e.target.reset();
+      showToast(`[${name}] 자원이 인력/차량 풀에 신규 등록되었습니다.`, 'success');
+    }
+
+    function handleAddManualSchedule(e) {
+      e.preventDefault();
+      const type = document.getElementById('manType').value;
+      const status = document.getElementById('manStatus').value;
+      const school = document.getElementById('manSchool').value.trim();
+      const district = document.getElementById('manDistrict').value;
+      const date = document.getElementById('manDate').value;
+      const timeSlot = document.getElementById('manTime').value.trim();
+      const subject = document.getElementById('manSubject').value.trim();
+      const assignedName = document.getElementById('manAssignedName').value.trim();
+
+      schedules.unshift({
+        id: 'S' + Date.now().toString().slice(-4),
+        type,
+        school,
+        district,
+        date,
+        timeSlot,
+        subject,
+        quantity: 1,
+        assignedId: '',
+        assignedName,
+        contact: '학교 업무담당자',
+        status,
+        notes: '담당자 수동 등록 건'
+      });
+
+      saveData();
+      refreshAllUI();
+      closeModal('manualScheduleModal');
+      e.target.reset();
+      showToast(`[${school}] 배정 내역이 수동 등록되었습니다.`, 'success');
+    }
+
+    // -----------------------------------------------------------
+    // 12. 커스텀 토스트 알림창 (alert 대체)
+    // -----------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-800 text-white border-emerald-600',
+        info: 'bg-gov-900 text-white border-blue-500',
+        error: 'bg-rose-800 text-white border-rose-500'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-300',
+        info: 'fa-circle-info text-blue-300',
+        error: 'fa-triangle-exclamation text-rose-300'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold fade-in ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base"></i>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // 페이지 로드 시 초기화
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
